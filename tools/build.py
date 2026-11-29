@@ -1256,10 +1256,12 @@ def generate_claude_code(colors, meta):
         "chromeYellow": c['base0A'],
         "clawd_body": c['base09'],
         "clawd_background": c['base00'],
-        "userMessageBackground": c['base01'],
-        "userMessageBackgroundHover": c['base02'],
+        # The background is the only thing marking your messages (there is no
+        # user text token), so it needs a clear step up from the terminal bg
+        "userMessageBackground": c['base02'],
+        "userMessageBackgroundHover": blend(c['base03'], c['base02'], 0.5),
         "composerSidebarBackground": c['base01'],
-        "selectionBg": c['base02'],
+        "selectionBg": blend(c['base0D'], c['base00'], 0.35),
         "bashMessageBackgroundColor": blend(c['base0C'], c['base00'], 0.10),
         "memoryBackgroundColor": blend(c['base0F'], c['base00'], 0.08),
         "rate_limit_fill": c['base0D'],
