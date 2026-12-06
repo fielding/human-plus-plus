@@ -11,6 +11,7 @@ import re
 import os
 import json
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 # Directory structure
 ROOT = Path(__file__).parent.parent  # repo root (parent of tools/)
@@ -1965,69 +1966,51 @@ def generate_svgs(colors, meta):
     (assets_dir / "preview-light.svg").write_text(preview_light)
     print("  ✓ site/assets/preview-dark.svg, preview-light.svg")
 
-    # Comment marker alias preview for issue triage / README clarity.
-    marker_preview = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="title desc">
-  <title id="title">Human++ comment marker preview</title>
-  <desc id="desc">Preview of Human++ comment marker badges for explicit punctuation and legacy keyword aliases.</desc>
-  <rect width="760" height="366" rx="12" fill="{c['base00']}"/>
+    # Marker preview: mirrors the VS Code decoration, a bold badge from the
+    # comment token to the end of the line's text (no fixed-width bar).
+    marker_style = {
+        'intervention': (c['base0F'], c['base00']),
+        'uncertainty': (c['base0E'], c['base07']),
+        'directive': (c['base0C'], c['base00']),
+    }
+    marker_rows = [
+        ('', '// Regular comments stay calm', None),
+        ('', '// !! payment retry can double-submit', 'intervention'),
+        ('', '// FIXME, BUG and XXX render as !!', 'intervention'),
+        ('', '// ?? is this the right empty state?', 'uncertainty'),
+        ('', '// TODO and HACK render as ??', 'uncertainty'),
+        ('', '// >> mirrors the server-side validator', 'directive'),
+        ('', '// NOTE and NB render as >>', 'directive'),
+        ('retry(payment); ', '// !! trailing comments too', 'intervention'),
+    ]
+    font = 'font-family="SF Mono, Menlo, Consolas, monospace" font-size="13"'
+    char_w, row_h, top, code_x = 7.8, 28, 64, 44
+    height = top + row_h * len(marker_rows)
+    body = []
+    for i, (code, comment, kind) in enumerate(marker_rows):
+        y = top + row_h * i
+        body.append(f'  <text x="28" y="{y}" {font} fill="{c["base03"]}" text-anchor="end">{i + 1}</text>')
+        if code:
+            body.append(f'  <text x="{code_x}" y="{y}" {font} fill="{c["base05"]}">{escape(code)}</text>')
+        x = code_x + len(code) * char_w
+        if kind is None:
+            body.append(f'  <text x="{x:.1f}" y="{y}" {font} fill="{c["base03"]}" font-style="italic">{escape(comment)}</text>')
+            continue
+        bg, fg = marker_style[kind]
+        body.append(f'  <rect x="{x - 3:.1f}" y="{y - 15}" width="{len(comment) * char_w + 6:.1f}" height="21" rx="4" fill="{bg}"/>')
+        body.append(f'  <text x="{x:.1f}" y="{y}" {font} fill="{fg}" font-weight="700">{escape(comment)}</text>')
+    body_svg = '\n'.join(body)
 
-  <rect width="760" height="36" rx="12" fill="{c['base01']}"/>
-  <rect y="26" width="760" height="10" fill="{c['base01']}"/>
+    marker_preview = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 {height}" role="img" aria-labelledby="title desc">
+  <title id="title">Human++ comment marker preview</title>
+  <desc id="desc">Comment marker badges for the !!, ?? and &gt;&gt; markers and their legacy keyword aliases.</desc>
+  <rect width="560" height="{height}" rx="12" fill="{c['base00']}"/>
+  <path d="M0 12a12 12 0 0 1 12-12h536a12 12 0 0 1 12 12v24H0z" fill="{c['base01']}"/>
   <circle cx="20" cy="18" r="6" fill="{c['base08']}"/>
   <circle cx="40" cy="18" r="6" fill="{c['base0A']}"/>
   <circle cx="60" cy="18" r="6" fill="{c['base0B']}"/>
-  <text x="380" y="23" text-anchor="middle" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base04']}">marker-aliases.ts</text>
-
-  <text x="28" y="67" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">1</text>
-  <text x="28" y="95" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">2</text>
-  <text x="28" y="123" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">3</text>
-  <text x="28" y="151" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">4</text>
-  <text x="28" y="179" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">5</text>
-  <text x="28" y="207" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">6</text>
-  <text x="28" y="235" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">7</text>
-  <text x="28" y="263" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">8</text>
-  <text x="28" y="291" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">9</text>
-  <text x="28" y="319" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}" text-anchor="end">10</text>
-
-  <text x="44" y="67" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base03']}">// Regular comment stays calm and low-contrast</text>
-
-  <rect x="40" y="78" width="590" height="22" rx="4" fill="{c['base0F']}"/>
-  <text x="48" y="95" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// FIXME: payment retry can double-submit</text>
-  <text x="650" y="95" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0F']}" font-weight="700">!!</text>
-
-  <rect x="40" y="106" width="590" height="22" rx="4" fill="{c['base0F']}"/>
-  <text x="48" y="123" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// BUG: cache invalidation skips deleted users</text>
-  <text x="650" y="123" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0F']}" font-weight="700">!!</text>
-
-  <rect x="40" y="134" width="590" height="22" rx="4" fill="{c['base0F']}"/>
-  <text x="48" y="151" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// XXX: verify migration before rollout</text>
-  <text x="650" y="151" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0F']}" font-weight="700">!!</text>
-
-  <rect x="40" y="162" width="590" height="22" rx="4" fill="{c['base0E']}"/>
-  <text x="48" y="179" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base07']}" font-weight="700">// TODO: choose a better empty-state copy</text>
-  <text x="650" y="179" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0E']}" font-weight="700">??</text>
-
-  <rect x="40" y="190" width="590" height="22" rx="4" fill="{c['base0E']}"/>
-  <text x="48" y="207" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base07']}" font-weight="700">// HACK: keep legacy slug routing alive for now</text>
-  <text x="650" y="207" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0E']}" font-weight="700">??</text>
-
-  <rect x="40" y="218" width="590" height="22" rx="4" fill="{c['base0C']}"/>
-  <text x="48" y="235" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// NOTE: this mirrors the server-side validator</text>
-  <text x="650" y="235" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0C']}" font-weight="700">&gt;&gt;</text>
-
-  <rect x="40" y="246" width="590" height="22" rx="4" fill="{c['base0C']}"/>
-  <text x="48" y="263" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// NB: redirects intentionally preserve the query string</text>
-  <text x="650" y="263" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0C']}" font-weight="700">&gt;&gt;</text>
-
-  <rect x="40" y="274" width="590" height="22" rx="4" fill="{c['base0F']}"/>
-  <text x="48" y="291" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// !! Explicit punctuation always works too</text>
-  <text x="650" y="291" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0F']}" font-weight="700">!!</text>
-
-  <rect x="40" y="302" width="590" height="22" rx="4" fill="{c['base0C']}"/>
-  <text x="48" y="319" font-family="SF Mono, Consolas, monospace" font-size="13" fill="{c['base00']}" font-weight="700">// &gt;&gt; Explicit context note stays visible</text>
-  <text x="650" y="319" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base0C']}" font-weight="700">&gt;&gt;</text>
-
-  <text x="44" y="346" font-family="SF Mono, Consolas, monospace" font-size="12" fill="{c['base04']}">Aliases are case-insensitive; strongest marker wins when multiple keywords appear.</text>
+  <text x="280" y="23" text-anchor="middle" {font.replace('13', '12')} fill="{c['base04']}">markers.ts</text>
+{body_svg}
 </svg>
 '''
     (assets_dir / "comment-marker-preview.svg").write_text(marker_preview)
