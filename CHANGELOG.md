@@ -12,6 +12,10 @@ All notable changes to Human++ will be documented in this file.
 - **herdr theme** - `dist/herdr/theme.toml`, a `[theme.custom]` block covering all 19 herdr palette tokens
 - oh my pi, Claude Code, and Codex themes auto-symlinked into their theme directories by `shell-init.sh` when the tool is installed
 
+### Fixed
+
+- oh my pi theme failed to load on omp builds that require `btwMode` (#15); it now sets every token omp knows (`btwMode`, `thinkingMax`, `assistantMessageText`, `mdExtensionLink`, `subagent1`-`6`) plus a `terminal.ansi` palette, so colorful markdown and agent names use Human++ colors instead of the host terminal's
+
 ---
 
 ## [1.6.0] - 2026-08-08

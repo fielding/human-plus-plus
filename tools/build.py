@@ -76,9 +76,20 @@ def hex_to_components(hex_color):
 # Generators
 # =============================================================================
 
+# ANSI 0-7 take the LOUD accents, 8-15 the QUIET ones, so plain terminal
+# output reads as signal while bright variants stay calm.
+ANSI_SLOTS = [
+    'base00', 'base08', 'base0B', 'base0A', 'base0D', 'base0E', 'base0C', 'base06',
+    'base03', 'base10', 'base13', 'base12', 'base15', 'base16', 'base14', 'base07',
+]
+
+
 def generate_ghostty(colors, meta):
     """Generate ghostty/config."""
     c = {k: hex_to_components(v) for k, v in colors.items()}
+    ansi_lines = "\n".join(
+        f"palette = {i}=#{c[key]['hex']}" for i, key in enumerate(ANSI_SLOTS)
+    )
 
     content = f"""# Human++ - Base24
 # Generated from palette.toml
@@ -89,25 +100,7 @@ cursor-color = {c['base07']['hex']}
 selection-background = {c['base02']['hex']}
 selection-foreground = {c['base05']['hex']}
 
-# Normal colors (LOUD accents)
-palette = 0=#{c['base00']['hex']}
-palette = 1=#{c['base08']['hex']}
-palette = 2=#{c['base0B']['hex']}
-palette = 3=#{c['base0A']['hex']}
-palette = 4=#{c['base0D']['hex']}
-palette = 5=#{c['base0E']['hex']}
-palette = 6=#{c['base0C']['hex']}
-palette = 7=#{c['base06']['hex']}
-
-# Bright colors (QUIET accents)
-palette = 8=#{c['base03']['hex']}
-palette = 9=#{c['base10']['hex']}
-palette = 10=#{c['base13']['hex']}
-palette = 11=#{c['base12']['hex']}
-palette = 12=#{c['base15']['hex']}
-palette = 13=#{c['base16']['hex']}
-palette = 14=#{c['base14']['hex']}
-palette = 15=#{c['base07']['hex']}
+{ansi_lines}
 """
 
     (DIST / "ghostty").mkdir(parents=True, exist_ok=True)
@@ -1083,7 +1076,6 @@ def generate_omp(colors, meta):
     c = colors
 
     theme = {
-        "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/theme-schema.json",
         "name": "human-plus-plus",
         # Exposed as vars so hand-tweaking the installed file stays readable
         "vars": dict(sorted(c.items())),
@@ -1098,6 +1090,8 @@ def generate_omp(colors, meta):
             "muted": "base04",
             "dim": "base03",
             "text": "base05",
+            # The agent's voice: readable, but a step below the human's base07
+            "assistantMessageText": "base05",
             "thinkingText": "base04",
 
             "selectedBg": "base02",
@@ -1115,6 +1109,8 @@ def generate_omp(colors, meta):
 
             "mdHeading": "base08",
             "mdLink": "base17",
+            # Extension links open nothing, so they must not pass for real links
+            "mdExtensionLink": "base15",
             "mdLinkUrl": "base03",
             "mdCode": "base0A",
             "mdCodeBlock": "base14",
@@ -1143,9 +1139,13 @@ def generate_omp(colors, meta):
             "thinkingLow": "base15",
             "thinkingMedium": "base0D",
             "thinkingHigh": "base0E",
-            "thinkingXhigh": "base08",
+            # Effort escalates like diagnostics: warning orange, then error pink
+            "thinkingXhigh": "base09",
+            "thinkingMax": "base08",
             "bashMode": "base0C",
             "pythonMode": "base0A",
+            # /btw is the human cutting in mid-turn: the reserved human-intent lime
+            "btwMode": "base0F",
 
             "statusLineBg": "base01",
             "statusLineSep": "base03",
@@ -1161,6 +1161,21 @@ def generate_omp(colors, meta):
             "statusLineOutput": "base05",
             "statusLineCost": "base09",
             "statusLineSubagents": "base0D",
+
+            # Quiet accents, red skipped: names are labels, and pink means error
+            "subagent1": "base13",
+            "subagent2": "base15",
+            "subagent3": "base12",
+            "subagent4": "base16",
+            "subagent5": "base14",
+            "subagent6": "base11",
+        },
+        # Colorful markdown and subagent colors paint from this palette;
+        # without it omp falls back to whatever the host terminal's ANSI is
+        "terminal": {
+            "background": "base00",
+            "foreground": "base07",
+            "ansi": list(ANSI_SLOTS),
         },
         "export": {
             "pageBg": "base00",
