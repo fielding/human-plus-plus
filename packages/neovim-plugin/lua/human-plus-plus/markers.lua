@@ -33,7 +33,21 @@ local COMMENT_PATTERNS = {
   { pat = '^(%s*)([Rr][Ee][Mm]%s)',  prefix_groups = 2 },  -- Basic/Batch
 }
 
---- Try to detect if a line is a comment using Treesitter.
+--- Start column of the comment node covering `col` on `line_num`, or nil.
+local function ts_comment_at(bufnr, line_num, col)
+  local node = vim.treesitter.get_node({ bufnr = bufnr, pos = { line_num, col } })
+  while node do
+    if node:type():match('comment') then
+      local sr, sc = node:start()
+      return sr == line_num and sc or nil
+    end
+    node = node:parent()
+  end
+  return nil
+end
+
+--- Find the comment on a line using Treesitter: one that starts the line, or
+--- one trailing code (`alias ls='eza' # >> note`), which ends the line.
 --- Returns the start column of the comment node, or nil.
 local function ts_comment_start(bufnr, line_num)
   local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
@@ -43,32 +57,14 @@ local function ts_comment_start(bufnr, line_num)
   local trees = parser:parse()
   if not trees or not trees[1] then return nil end
 
-  -- Get the smallest named node at the start of the line
   local line_text = vim.api.nvim_buf_get_lines(bufnr, line_num, line_num + 1, false)[1]
   if not line_text then return nil end
 
-  -- Find first non-whitespace column
   local first_nonws = line_text:find('%S')
   if not first_nonws then return nil end
-  local col = first_nonws - 1  -- 0-indexed
 
-  local node = vim.treesitter.get_node({ bufnr = bufnr, pos = { line_num, col } })
-  if not node then return nil end
-
-  -- Walk up to find a comment node
-  local current = node
-  while current do
-    local ntype = current:type()
-    if ntype:match('comment') then
-      local sr, sc = current:start()
-      if sr == line_num then
-        return sc
-      end
-    end
-    current = current:parent()
-  end
-
-  return nil
+  return ts_comment_at(bufnr, line_num, first_nonws - 1)
+    or ts_comment_at(bufnr, line_num, #line_text:match('^(.-)%s*$') - 1)
 end
 
 --- Regex fallback: detect comment prefix and return (start_col, prefix_end_col).
@@ -82,6 +78,35 @@ local function regex_comment_detect(line_text)
       local prefix_end = #ws + #prefix
       return start_col, prefix_end
     end
+  end
+  return nil, nil
+end
+
+--- Find a comment trailing code, using the filetype's own comment token
+--- from 'commentstring': a generic token list would read `a % b` or
+--- `rm -- f` as comments. Skips tokens inside quoted strings.
+--- Returns (start_col, prefix_end_col) or nil, nil.
+local function trailing_comment_detect(line_text, commentstring)
+  local token = vim.trim((commentstring or ''):match('^(.-)%%s') or '')
+  if token == '' then return nil, nil end
+
+  local quote = nil
+  local i = 1
+  while i <= #line_text do
+    local ch = line_text:sub(i, i)
+    if quote then
+      if ch == '\\' then
+        i = i + 1
+      elseif ch == quote then
+        quote = nil
+      end
+    elseif ch == "'" or ch == '"' or ch == '`' then
+      quote = ch
+    elseif i > 1 and line_text:sub(i - 1, i - 1):match('%s')
+        and line_text:sub(i, i + #token - 1) == token then
+      return i - 1, i - 1 + #token
+    end
+    i = i + 1
   end
   return nil, nil
 end
@@ -235,10 +260,14 @@ function M.scan(bufnr)
       local prefix_end = nil
 
       if comment_start ~= nil then
-        local _, pe = regex_comment_detect(line_text)
-        prefix_end = pe
+        -- Measure the prefix from the comment itself, which may trail code
+        local _, pe = regex_comment_detect(line_text:sub(comment_start + 1))
+        prefix_end = pe and comment_start + pe
       else
         comment_start, prefix_end = regex_comment_detect(line_text)
+        if comment_start == nil then
+          comment_start, prefix_end = trailing_comment_detect(line_text, vim.bo[bufnr].commentstring)
+        end
       end
 
       if comment_start ~= nil then
