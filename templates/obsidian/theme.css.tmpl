@@ -1,0 +1,162 @@
+/* Human++ for Obsidian
+ * Generated from palette.toml by tools/build.py - edit templates/obsidian/theme.css.tmpl
+ *
+ * Human++ is a dark scheme, so it paints both modes: picking light mode in
+ * Obsidian should not silently drop you back to the default palette.
+ */
+
+.theme-dark,
+.theme-light {
+  color-scheme: dark;
+
+  /* Grayscale: Obsidian's base scale runs bg (00) to text (100) */
+  --color-base-00: {{n00}};
+  --color-base-05: {{n05}};
+  --color-base-10: {{n10}};
+  --color-base-20: {{n20}};
+  --color-base-25: {{n25}};
+  --color-base-30: {{n30}};
+  --color-base-35: {{n35}};
+  --color-base-40: {{n40}};
+  --color-base-50: {{n50}};
+  --color-base-60: {{n60}};
+  --color-base-70: {{n70}};
+  --color-base-100: {{n100}};
+  --mono-rgb-0: {{base00-rgb}};
+  --mono-rgb-100: {{base07-rgb}};
+
+  /* Loud accents. Pink is the quiet red, so it stays apart from red errors */
+  --color-red: {{base08}};
+  --color-red-rgb: {{base08-rgb}};
+  --color-orange: {{base09}};
+  --color-orange-rgb: {{base09-rgb}};
+  --color-yellow: {{base0A}};
+  --color-yellow-rgb: {{base0A-rgb}};
+  --color-green: {{base0B}};
+  --color-green-rgb: {{base0B-rgb}};
+  --color-cyan: {{base0C}};
+  --color-cyan-rgb: {{base0C-rgb}};
+  --color-blue: {{base0D}};
+  --color-blue-rgb: {{base0D-rgb}};
+  --color-purple: {{base0E}};
+  --color-purple-rgb: {{base0E-rgb}};
+  --color-pink: {{base10}};
+  --color-pink-rgb: {{base10-rgb}};
+
+  /* Accent: loud blue (focus). Lime stays reserved for human intent */
+  --accent-h: {{accent-h}};
+  --accent-s: {{accent-s}}%;
+  --accent-l: {{accent-l}}%;
+
+  --background-primary: {{base00}};
+  --background-primary-alt: {{base01}};
+  --background-secondary: {{base01}};
+  --background-secondary-alt: {{base02}};
+  --background-modifier-border: {{base02}};
+  --background-modifier-border-hover: {{base03}};
+  --background-modifier-border-focus: {{base0D}};
+  --background-modifier-hover: rgba({{base05-rgb}}, 0.06);
+  --background-modifier-active-hover: rgba({{base0D-rgb}}, 0.15);
+  --background-modifier-error: {{base08}};
+  --background-modifier-error-rgb: {{base08-rgb}};
+  --background-modifier-success: {{base0B}};
+  --background-modifier-success-rgb: {{base0B-rgb}};
+  --background-modifier-form-field: {{base01}};
+
+  /* Text: warm cream body, base04 for UI secondary, base03 for the faintest */
+  --text-normal: {{base05}};
+  --text-muted: {{base04}};
+  --text-faint: {{base03}};
+  --text-on-accent: {{base07}};
+  --text-on-accent-inverted: {{base00}};
+  --text-error: {{base08}};
+  --text-warning: {{base09}};
+  --text-success: {{base0B}};
+  --text-accent: {{base0D}};
+  --text-accent-hover: {{base15}};
+  --text-selection: rgba({{base0D-rgb}}, 0.25);
+  /* ==Highlights== are the human marking what matters: the reserved lime */
+  --text-highlight-bg: rgba({{base0F-rgb}}, 0.25);
+  --text-highlight-bg-active: rgba({{base0F-rgb}}, 0.4);
+  --caret-color: {{base07}};
+
+  /* Markdown, matching the VS Code and Neovim mappings */
+  --inline-title-color: {{base0F}};
+  --h1-color: {{base0F}};
+  --h2-color: {{base08}};
+  --h3-color: {{base08}};
+  --h4-color: {{base08}};
+  --h5-color: {{base08}};
+  --h6-color: {{base08}};
+  --heading-formatting: {{base04}};
+  --bold-color: {{base0D}};
+  --italic-color: {{base15}};
+  --link-color: {{base17}};
+  --link-color-hover: {{base07}};
+  --link-external-color: {{base17}};
+  --link-external-color-hover: {{base07}};
+  --link-unresolved-color: {{base17}};
+  --link-unresolved-decoration-color: rgba({{base17-rgb}}, 0.4);
+  --list-marker-color: {{base04}};
+  --list-marker-color-hover: {{base05}};
+  --list-marker-color-collapsed: {{base0D}};
+  --blockquote-border-color: {{base03}};
+  --blockquote-color: {{base14}};
+  --blockquote-font-style: italic;
+  --hr-color: {{base02}};
+  --checkbox-color: {{base0B}};
+  --checkbox-color-hover: {{base13}};
+  --checkbox-border-color: {{base04}};
+  --checklist-done-color: {{base03}};
+  --tag-color: {{base0C}};
+  --tag-color-hover: {{base0C}};
+  --tag-background: rgba({{base0C-rgb}}, 0.1);
+  --tag-background-hover: rgba({{base0C-rgb}}, 0.2);
+  --table-border-color: {{base02}};
+  --table-header-color: {{base06}};
+
+  /* Code blocks: unhighlighted text is quiet cyan; syntax matches Zed */
+  --code-background: {{base01}};
+  --code-normal: {{base14}};
+  --code-comment: {{base03}};
+  --code-function: {{base15}};
+  --code-important: {{base09}};
+  --code-keyword: {{base10}};
+  --code-operator: {{base04}};
+  --code-property: {{base05}};
+  --code-punctuation: {{base04}};
+  --code-string: {{base17}};
+  --code-tag: {{base16}};
+  --code-value: {{base12}};
+
+  /* Callouts follow the comment markers: !! lime, ?? purple, >> cyan */
+  --callout-default: {{base0C-rgb}};
+  --callout-info: {{base0C-rgb}};
+  --callout-important: {{base0F-rgb}};
+  --callout-todo: {{base0E-rgb}};
+  --callout-question: {{base0E-rgb}};
+  --callout-tip: {{base0B-rgb}};
+  --callout-success: {{base0B-rgb}};
+  --callout-warning: {{base09-rgb}};
+  --callout-bug: {{base08-rgb}};
+  --callout-error: {{base08-rgb}};
+  --callout-fail: {{base08-rgb}};
+  --callout-example: {{base16-rgb}};
+  --callout-summary: {{base14-rgb}};
+  --callout-quote: {{base04-rgb}};
+
+  --graph-text: {{base05}};
+  --graph-line: {{base02}};
+  --graph-node: {{base04}};
+  --graph-node-unresolved: {{base03}};
+  --graph-node-focused: {{base0F}};
+  --graph-node-tag: {{base0C}};
+  --graph-node-attachment: {{base0A}};
+}
+
+/* Obsidian colors inline code with --code-normal, which is set for blocks
+   above. Inline code is amber everywhere else in Human++. */
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian span.cm-inline-code {
+  color: {{base0A}};
+}

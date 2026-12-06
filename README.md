@@ -181,6 +181,10 @@ let g:lightline = { 'colorscheme': 'humanplusplus' }
 
 The theme lives in `packages/zed-extension`. Until it lands in the Zed extension registry, install it as a dev extension: run `zed: install dev extension` from the command palette and point it at that directory.
 
+### Obsidian
+
+The theme lives in `packages/obsidian-theme`. Copy that folder into your vault as `.obsidian/themes/Human++/`, then pick **Human++** under Settings → Appearance → Themes. Human++ is dark-only, so it paints light mode with the same palette.
+
 ### Shell Tools (eza, fzf, etc.)
 
 Add one line to your `.zshrc` or `.bashrc`:
@@ -220,6 +224,7 @@ make apply    # Apply to installed apps
 | git | `dist/git/colors.gitconfig` |
 | Vim / Neovim | `packages/vim-plugin`, `packages/neovim-plugin` (or via [tinty][90]) |
 | Zed | `packages/zed-extension` |
+| Obsidian | `packages/obsidian-theme` → `<vault>/.obsidian/themes/Human++/` |
 | Sketchybar | `dist/sketchybar/colors.sh` |
 | JankyBorders | `dist/borders/bordersrc` |
 | skhd | `dist/skhd/modes.sh` |

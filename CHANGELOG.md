@@ -10,6 +10,7 @@ All notable changes to Human++ will be documented in this file.
 - **Claude Code theme** - `dist/claude/human-plus-plus.json` sets every token of the built-in dark theme (Claude orange → base09, `#` memory → lime, subagent/rainbow colors, tinted diff and message backgrounds), so it no longer depends on the terminal's ANSI palette
 - **Codex theme** - `dist/codex/human-plus-plus.tmTheme`, the bat TextMate theme plus tinted `markup.inserted`/`markup.deleted` backgrounds for Codex's diff fills
 - **herdr theme** - `dist/herdr/theme.toml`, a `[theme.custom]` block covering all 19 herdr palette tokens
+- **Obsidian theme** - `packages/obsidian-theme/` (`manifest.json` + `theme.css`, also in `dist/obsidian/`): Human++ grayscale and accents, markdown colors shared with VS Code/Neovim, `==highlights==` in human-intent lime, and callouts keyed to the comment markers (`important` lime, `todo`/`question` purple, `note`/`info` cyan) (#14)
 - oh my pi, Claude Code, and Codex themes auto-symlinked into their theme directories by `shell-init.sh` when the tool is installed
 
 ### Fixed

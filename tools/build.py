@@ -2359,6 +2359,67 @@ def generate_zed_theme(colors, meta):
         print("  ✓ packages/zed-extension/themes/human-plus-plus.json")
 
 
+def project_version():
+    """Release version from pyproject.toml, the one the release process bumps."""
+    import tomllib
+    with open(ROOT / "pyproject.toml", "rb") as f:
+        return tomllib.load(f)["project"]["version"]
+
+
+def generate_obsidian(colors, meta):
+    """Generate the Obsidian theme (manifest.json + theme.css).
+
+    Obsidian's grayscale is a 12-step scale from background to text; Human++
+    has 8 grays, so the in-between steps are blends of their neighbours.
+    """
+    import colorsys
+
+    c = colors
+    neutrals = {
+        'n00': c['base00'],
+        'n05': blend(c['base01'], c['base00'], 0.33),
+        'n10': blend(c['base01'], c['base00'], 0.66),
+        'n20': c['base01'],
+        'n25': blend(c['base02'], c['base01'], 0.5),
+        'n30': c['base02'],
+        'n35': blend(c['base03'], c['base02'], 0.5),
+        'n40': c['base03'],
+        'n50': blend(c['base04'], c['base03'], 0.5),
+        'n60': c['base04'],
+        'n70': blend(c['base05'], c['base04'], 0.5),
+        'n100': c['base05'],
+    }
+    r, g, b = (int(c['base0D'][i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, l, s = colorsys.rgb_to_hls(r, g, b)
+    values = {
+        **neutrals,
+        'accent-h': str(round(h * 360)),
+        'accent-s': str(round(s * 100)),
+        'accent-l': str(round(l * 100)),
+    }
+    for slot, hex_value in c.items():
+        values[slot] = hex_value.lower()
+        values[f'{slot}-rgb'] = ', '.join(str(int(hex_value[i:i + 2], 16)) for i in (1, 3, 5))
+
+    css = (ROOT / "templates/obsidian/theme.css.tmpl").read_text()
+    css = re.sub(r'\{\{([\w-]+)\}\}', lambda m: values[m.group(1)], css)
+
+    manifest = {
+        "name": meta['name'],
+        "version": project_version(),
+        "minAppVersion": "1.0.0",
+        "author": meta['author'],
+        "authorUrl": "https://github.com/fielding/human-plus-plus",
+    }
+    manifest_json = json.dumps(manifest, indent=2) + "\n"
+
+    for out_dir in (DIST / "obsidian", PACKAGES / "obsidian-theme"):
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "theme.css").write_text(css)
+        (out_dir / "manifest.json").write_text(manifest_json)
+    print("  ✓ dist/obsidian/, packages/obsidian-theme/ (manifest.json, theme.css)")
+
+
 def generate_vscode_theme(colors, meta):
     """Generate VS Code theme from template.
 
@@ -3037,6 +3098,9 @@ def main():
 
     print("\nGenerating Zed theme:")
     generate_zed_theme(colors, meta)
+
+    print("\nGenerating Obsidian theme:")
+    generate_obsidian(colors, meta)
 
     print("\nGenerating Neovim plugin:")
     generate_neovim(colors, meta)
