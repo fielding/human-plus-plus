@@ -16,8 +16,18 @@ jobs:
         with:
           python-version: "3.11"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Build
         run: make build
+
+      - name: Test VS Code extension
+        working-directory: packages/vscode-extension
+        run: |
+          npm ci --ignore-scripts
+          npm test
 
       - name: Analyze palette
         run: make analyze

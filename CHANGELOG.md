@@ -14,6 +14,7 @@ All notable changes to Human++ will be documented in this file.
 
 ### Fixed
 
+- VS Code marker highlighting now picks up trailing comments (`alias ls='eza' # >> note`), using each language's own comment token so `a % b`, `rm -- f`, `#include "todo.h"` and markdown `# TODO` headings no longer read as marker comments (#5)
 - oh my pi theme failed to load on omp builds that require `btwMode` (#15); it now sets every token omp knows (`btwMode`, `thinkingMax`, `assistantMessageText`, `mdExtensionLink`, `subagent1`-`6`) plus a `terminal.ansi` palette, so colorful markdown and agent names use Human++ colors instead of the host terminal's
 
 ---

@@ -2,9 +2,7 @@ import * as vscode from 'vscode';
 import { MarkerMatch, MarkerType, scanMarkerLines } from './markerScanCore';
 
 // Marker types and their colors
-
 interface MarkerDef {
-  pattern: string;
   configKey: string;
   background: string;
   foreground: string;
@@ -12,19 +10,16 @@ interface MarkerDef {
 
 const MARKERS: Record<MarkerType, MarkerDef> = {
   intervention: {
-    pattern: '!!',
     configKey: 'markers.intervention.enable',
     background: '#bbff00',      // Lime (base0F) - attention/critical
     foreground: '#1a1c22',      // Dark text on bright background (base00)
   },
   uncertainty: {
-    pattern: '??',
     configKey: 'markers.uncertainty.enable',
     background: '#9871fe',      // Purple (base0E) - uncertainty
     foreground: '#f8f6f2',      // Light text on dark background (base07)
   },
   directive: {
-    pattern: '>>',
     configKey: 'markers.directive.enable',
     background: '#1ad0d6',      // Cyan (base0C) - directive/reference
     foreground: '#1a1c22',      // Dark text on bright background (base00)
@@ -114,7 +109,7 @@ class MarkerScanner {
       intervention: config.get(MARKERS.intervention.configKey, true),
       uncertainty: config.get(MARKERS.uncertainty.configKey, true),
       directive: config.get(MARKERS.directive.configKey, true),
-    });
+    }, document.languageId);
   }
 }
 
