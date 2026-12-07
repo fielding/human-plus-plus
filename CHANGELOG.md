@@ -4,6 +4,10 @@ All notable changes to Human++ will be documented in this file.
 
 ## [Unreleased]
 
+---
+
+## [1.7.0] - 2026-12-07
+
 ### Added
 
 - **oh my pi theme** - `dist/omp/human-plus-plus.json` for the omp coding agent: Zed-matched syntax colors, markdown mappings shared with VS Code/Neovim, base01/base02 elevations, and tinted tool pending/success/error blocks
@@ -12,6 +16,13 @@ All notable changes to Human++ will be documented in this file.
 - **herdr theme** - `dist/herdr/theme.toml`, a `[theme.custom]` block covering all 19 herdr palette tokens
 - **Obsidian theme** - `packages/obsidian-theme/` (`manifest.json` + `theme.css`, also in `dist/obsidian/`): Human++ grayscale and accents, markdown colors shared with VS Code/Neovim, `==highlights==` in human-intent lime, and callouts keyed to the comment markers (`important` lime, `todo`/`question` purple, `note`/`info` cyan) (#14)
 - oh my pi, Claude Code, and Codex themes auto-symlinked into their theme directories by `shell-init.sh` when the tool is installed
+
+### Changed
+
+- Zed extension id is now `human-plus-plus-theme`, as the Zed registry requires theme extensions to say so in their id
+- README leads with the VS Code Marketplace / Open VSX install and documents the first-party Neovim, Vim and Zed packages; marker examples use the `!!` `??` `>>` sigils; `palette.toml` role comments match the actual template assignments
+- README shows a comment-marker preview (`site/assets/comment-marker-preview.svg`) of each marker and its legacy keyword aliases (#2)
+- The VS Code extension's `.npmrc` disables dependency install scripts and pins saved versions exactly
 
 ### Fixed
 
